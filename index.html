@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Live Schedule Board - Mobile Fixed</title>
+<style>
+  :root{--bg:#0d2a5f;--card:#f4f7fc;--ink:#101827;--muted:#64748b;--line:#cfd7e6;--blue:#2254e5;--soft:#eaf3ff;}
+  *{box-sizing:border-box} html,body{margin:0;width:100%;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#0a285b,#102f68 55%,#071f4a)}
+  body{padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 24px)}
+  .wrap{width:100%;max-width:480px;margin:0 auto;padding-bottom:40px}
+  h1{color:#fff;margin:10px 0 6px;text-align:center;font-size:28px;line-height:1.1}.sub{color:#d9e6ff;text-align:center;margin:0 0 14px;font-size:14px;line-height:1.35}
+  .panel{width:100%;background:var(--card);border-radius:28px;padding:18px;box-shadow:0 16px 38px rgba(0,0,0,.28);position:relative;z-index:5;overflow:visible}
+  label{display:block;margin:12px 0 8px;color:#4b5567;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800} 
+  input,select,button{display:block;width:100%;max-width:100%;min-width:0;min-height:54px;border-radius:18px;border:1px solid var(--line);font-size:16px;padding:0 16px;background:#fff;color:var(--ink);outline:none;box-sizing:border-box} input::placeholder{color:#a1a1aa} input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%;}
+  .btn{border:0;background:var(--soft);color:#1e3a8a;font-weight:800;margin-top:12px}.btn.primary{background:var(--blue);color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:16px;color:#fff;min-height:104px}.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#d5def4;font-weight:800}.stat .v{font-size:34px;font-weight:800;margin-top:8px}.small{font-size:13px;color:#dbe7ff}
+  .status{margin:14px 0 8px;min-height:44px;border-radius:18px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px;color:var(--muted);overflow-wrap:anywhere}.status.error{color:#b91c1c;background:#fff1f2}.status.ok{color:#166534;background:#f0fdf4}
+  .list{display:block;width:100%;min-height:170px;max-height:55dvh;margin-top:14px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-right:4px;scrollbar-width:thin;overscroll-behavior:contain}.list::-webkit-scrollbar{width:8px}.list::-webkit-scrollbar-track{background:rgba(255,255,255,.14);border-radius:999px}.list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.45);border-radius:999px}.trip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 10px 24px rgba(10,26,60,.12)}.trip h3{margin:0 0 6px;font-size:17px}.trip p{margin:4px 0;color:#475569;font-size:14px;line-height:1.35}.empty{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#eaf3ff;border-radius:22px;padding:18px;text-align:center;margin:12px 0}
+  .nav{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:24px;margin-top:18px;padding:14px;text-align:center;color:#fff}.nav strong{display:block;margin-bottom:4px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.footer{color:#d7e4ff;text-align:center;font-size:12px;margin:18px 8px 0;line-height:1.4}.urlbox{margin-top:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px;color:#fff}.urlbox label{color:#d9e6ff}.urlbox .hint{font-size:12px;color:#d7e4ff;overflow-wrap:anywhere;margin-top:8px}
+  @media (max-width:380px){body{padding-left:8px;padding-right:8px}.panel{padding:14px;border-radius:24px}h1{font-size:24px}input,select,button{min-height:50px;border-radius:16px;padding:0 12px}.grid{gap:10px}.stat{padding:14px}.stat .v{font-size:30px}}
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Live Schedule Board</h1>
+    <p class="sub">Clean mobile view for vehicle trips, schedule status, assigned drivers, routes, and shared PC-phone sync.</p>
+    <section class="panel" aria-label="Filters">
+      <label for="date">Date</label><input id="date" type="date" />
+      <label for="statusFilter">Status</label><select id="statusFilter"><option value="all">All trips</option><option value="ongoing">Ongoing</option><option value="done">Done / Completed</option><option value="cancelled">Cancelled</option></select>
+      <label for="driver">Manual Driver Name</label><input id="driver" placeholder="Manual/preferred or assigned driver" autocomplete="off" />
+      <label for="search">Search</label><input id="search" placeholder="Office, vehicle, plate, route, purpose, tracking" autocomplete="off" />
+      <button class="btn" id="todayBtn">Today</button><button class="btn" id="allBtn">All Trips</button><button class="btn primary" id="refreshBtn">Refresh</button>
+      <div id="statusMsg" class="status">Ready. Tap Refresh to load latest trips.</div>
+    </section>
+    <section class="grid" aria-label="Summary"><div class="stat"><div class="k">Showing</div><div class="v" id="showingCount">0</div></div><div class="stat"><div class="k">Ongoing</div><div class="v" id="ongoingCount">0</div></div><div class="stat"><div class="k">Done</div><div class="v" id="doneCount">0</div></div><div class="stat"><div class="k">Digital Time</div><div class="v" id="clock">--:--</div><div class="small" id="clockDate">Loading</div></div></section>
+    <section class="nav"><strong id="scrollPercent">Top of list • 0%</strong><span>Swipe or use buttons</span><div class="row" style="margin-top:12px"><button class="btn" onclick="document.getElementById('tripList').scrollTo({top:0,behavior:'smooth'})">Top</button><button class="btn" onclick="document.getElementById('tripList').scrollTo({top:document.getElementById('tripList').scrollHeight,behavior:'smooth'})">Bottom</button></div></section>
+    <section id="tripList" class="list"><div class="empty">No trips loaded yet.</div></section>
+    <section class="urlbox"><label for="apiUrl">Google Apps Script URL</label><input id="apiUrl" placeholder="Paste Apps Script web app URL" autocomplete="off" /><div class="row" style="margin-top:12px"><button class="btn primary" id="saveUrlBtn">Save URL</button><button class="btn" id="resetUrlBtn">Reset</button></div><div class="hint" id="currentUrl">Current URL: not set</div></section>
+    <p class="footer">Team Vehicle Scheduling System • PC and phone must use the same shared web-app URL for matching live data.</p>
+  </main>
+<script>
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycbymrQAqS8C9c3hThcxd_NInG6WORc2xir1swI3QJR0PPUK2naU1trgHAEwJYK6EQqH-/exec';
+const SPREADSHEET_ID='1U0pJaxiivpoDvINXvEmEvCJsSkGlE_XjsD8HpqynI9s';
+const $=id=>document.getElementById(id);let allTrips=[];
+function setMsg(text,type=''){const el=$('statusMsg');el.textContent=text;el.className='status '+type;}
+function savedUrl(){return localStorage.getItem('driverScheduleApiUrl')||DEFAULT_URL;}
+function updateUrlLabel(){const url=savedUrl();$('currentUrl').textContent='Current URL: '+(url||'not set')+' - Sheet ID: '+SPREADSHEET_ID;$('apiUrl').value=url;}
+function normalizeTrip(x){return{date:x.date||x.Date||x.tripDate||'',status:String(x.status||x.Status||'').toLowerCase(),driver:x.driver||x.Driver||x.assignedDriver||'',vehicle:x.vehicle||x.Vehicle||'',plate:x.plate||x.Plate||'',route:x.route||x.Route||'',purpose:x.purpose||x.Purpose||'',tracking:x.tracking||x.Tracking||x.id||''};}
+async function loadTrips(){const url=savedUrl();if(!url){setMsg('No Apps Script URL saved. Paste it below and tap Save URL.','error');render([]);return;}setMsg('Loading schedule data...');try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);let data=await r.json();if(Array.isArray(data))allTrips=data.map(normalizeTrip);else if(Array.isArray(data.trips))allTrips=data.trips.map(normalizeTrip);else if(Array.isArray(data.data))allTrips=data.data.map(normalizeTrip);else allTrips=[];applyFilters();setMsg(allTrips.length?'Schedule loaded.':'Loaded, but no trips were returned.','ok');}catch(e){setMsg('Could not load schedule. Check Apps Script access and URL. '+e.message,'error');render([]);}}
+function applyFilters(){const q=$('search').value.trim().toLowerCase(),drv=$('driver').value.trim().toLowerCase(),st=$('statusFilter').value,date=$('date').value;let rows=allTrips.filter(t=>{const text=Object.values(t).join(' ').toLowerCase();return(!q||text.includes(q))&&(!drv||String(t.driver).toLowerCase().includes(drv))&&(st==='all'||String(t.status).includes(st))&&(!date||String(t.date).slice(0,10)===date);});render(rows);}
+function render(rows){$('showingCount').textContent=rows.length;$('ongoingCount').textContent=allTrips.filter(t=>String(t.status).includes('ongoing')).length;$('doneCount').textContent=allTrips.filter(t=>String(t.status).includes('done')||String(t.status).includes('complete')).length;const list=$('tripList');if(!rows.length){list.innerHTML='<div class="empty">No matching trips to show.</div>';updateListPercent();return;}list.innerHTML=rows.map(t=>`<article class="trip"><h3>${esc(t.vehicle||t.route||'Trip')}</h3><p><b>Date:</b> ${esc(t.date||'-')} &nbsp; <b>Status:</b> ${esc(t.status||'-')}</p><p><b>Driver:</b> ${esc(t.driver||'-')} &nbsp; <b>Plate:</b> ${esc(t.plate||'-')}</p><p><b>Route:</b> ${esc(t.route||'-')}</p><p><b>Purpose:</b> ${esc(t.purpose||'-')}</p>${t.tracking?`<p><b>Tracking:</b> ${esc(t.tracking)}</p>`:''}</article>`).join('');updateListPercent();}
+function esc(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});$('clockDate').textContent=d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});}setInterval(tick,1000);tick();
+function updateListPercent(){const list=$('tripList');const max=list.scrollHeight-list.clientHeight;const p=max>0?Math.round(list.scrollTop/max*100):0;$('scrollPercent').textContent=(p<=2?'Top':p>=98?'Bottom':'Middle')+' of trips - '+p+'%';}
+$('tripList').addEventListener('scroll',updateListPercent);addEventListener('scroll',updateListPercent);
+['search','driver','statusFilter','date'].forEach(id=>$(id).addEventListener('input',applyFilters));$('refreshBtn').onclick=loadTrips;$('todayBtn').onclick=()=>{$('date').value=new Date().toISOString().slice(0,10);applyFilters();};$('allBtn').onclick=()=>{$('date').value='';$('statusFilter').value='all';$('search').value='';$('driver').value='';applyFilters();};$('saveUrlBtn').onclick=()=>{localStorage.setItem('driverScheduleApiUrl',$('apiUrl').value.trim());updateUrlLabel();loadTrips();};$('resetUrlBtn').onclick=()=>{localStorage.removeItem('driverScheduleApiUrl');updateUrlLabel();render([]);setMsg('URL reset. Paste the shared Apps Script URL to load live trips.');};updateUrlLabel();loadTrips();
+setTimeout(()=>{if($('statusMsg').textContent.includes('Loading'))setMsg('Still loading. Check the shared Apps Script URL, then tap Refresh.','error');},10000);
+</script>
+</body>
+</html>
